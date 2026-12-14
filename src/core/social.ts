@@ -69,14 +69,16 @@ export interface BoardEntry {
   nickname: string;
   weekMinutes: number;
   weekBlocks: number;
+  totalMinutes: number;
   streak: number;
   rank: Rank;
   isMe: boolean;
 }
 
 /**
- * Sorteer op studietijd deze week. Wie deze week nog niets doorstuurde,
- * telt voor 0 minuten. Gelijke tijd = gedeelde plaats.
+ * Sorteer op totale studietijd (telt altijd op, reset nooit).
+ * Bij gelijke stand beslist de tijd van deze week. Wie deze week nog niets
+ * doorstuurde, heeft 0 minuten deze week. Gelijke totaaltijd = gedeelde plaats.
  */
 export function buildBoard(rows: MemberRow[], myId: string | null, now: number): BoardEntry[] {
   const thisWeek = weekStartKey(now);
@@ -88,14 +90,15 @@ export function buildBoard(rows: MemberRow[], myId: string | null, now: number):
       nickname: r.nickname,
       weekMinutes: current ? r.week_minutes : 0,
       weekBlocks: current ? r.week_blocks : 0,
+      totalMinutes: r.total_minutes,
       streak: r.streak,
       rank: rankFor(r.total_minutes),
       isMe: r.user_id === myId,
     };
   });
-  list.sort((a, b) => b.weekMinutes - a.weekMinutes || b.weekBlocks - a.weekBlocks || a.nickname.localeCompare(b.nickname));
+  list.sort((a, b) => b.totalMinutes - a.totalMinutes || b.weekMinutes - a.weekMinutes || a.nickname.localeCompare(b.nickname));
   list.forEach((e, i) => {
-    e.place = i > 0 && list[i - 1].weekMinutes === e.weekMinutes ? list[i - 1].place : i + 1;
+    e.place = i > 0 && list[i - 1].totalMinutes === e.totalMinutes ? list[i - 1].place : i + 1;
   });
   return list;
 }
