@@ -151,7 +151,7 @@ Iedereen installeert de app dan vanaf dat adres.
 - Je vriend: **Vrienden → bijnaam → code invullen → Meedoen**.
 
 Je score wordt automatisch doorgestuurd na elk blok, bij het openen van de app en bij het openen van het tabblad. Er is geen polling op de achtergrond.
-Het bord rangschikt op studietijd **deze week** (vanaf maandag 00:00).
+Het bord rangschikt op **totale studietijd**: die telt altijd op en reset nooit. Onder elke naam staat ook hoeveel er deze week (vanaf maandag 00:00) bijkwam; bij gelijke totaaltijd wint wie deze week meer deed.
 
 **Goed om te weten**
 - Een gratis Supabase-project wordt gepauzeerd na een week zonder gebruik. Klik dan in het dashboard op **Restore**.
