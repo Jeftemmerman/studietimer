@@ -42,7 +42,7 @@ let main: Surface;
 let pip: Surface | null = null;
 const ui: UiState = {
   tab: 'timer',
-  statsRange: 'week',
+  statsRange: 'all',
   message: '',
   breathingSince: null,
   floatAdviceSeenFor: null,
