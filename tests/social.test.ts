@@ -72,18 +72,27 @@ describe('leaderbord', () => {
     updated_at: '',
   });
 
-  it('sorteert op studietijd deze week en markeert jezelf', () => {
+  it('sorteert op totale studietijd en markeert jezelf', () => {
     const b = buildBoard([row('a', 'An', 100), row('b', 'Bo', 300), row('c', 'Cas', 200)], 'c', at(20));
     expect(b.map((e) => e.nickname)).toEqual(['Bo', 'Cas', 'An']);
     expect(b.map((e) => e.place)).toEqual([1, 2, 3]);
     expect(b.find((e) => e.isMe)?.nickname).toBe('Cas');
   });
 
-  it('telt een score van een vorige week als 0', () => {
+  it('totaal blijft na een nieuwe week, enkel "deze week" valt op 0', () => {
     const b = buildBoard([row('a', 'An', 100), row('b', 'Bo', 900, '2026-11-30')], null, at(20));
-    expect(b[0].nickname).toBe('An');
-    expect(b[1].weekMinutes).toBe(0);
-    expect(b[1].rank.name).toBe('Kenner'); // rang blijft wel: 150 u totaal
+    expect(b[0].nickname).toBe('Bo'); // 9000 min totaal blijft tellen
+    expect(b[0].totalMinutes).toBe(9000);
+    expect(b[0].weekMinutes).toBe(0);
+    expect(b[0].rank.name).toBe('Kenner'); // 150 u totaal
+  });
+
+  it('bij gelijk totaal beslist deze week', () => {
+    const r1 = { ...row('a', 'An', 10), total_minutes: 500 };
+    const r2 = { ...row('b', 'Bo', 40), total_minutes: 500 };
+    const b = buildBoard([r1, r2], null, at(20));
+    expect(b.map((e) => e.nickname)).toEqual(['Bo', 'An']);
+    expect(b.map((e) => e.place)).toEqual([1, 1]);
   });
 
   it('geeft gelijke tijd een gedeelde plaats', () => {
