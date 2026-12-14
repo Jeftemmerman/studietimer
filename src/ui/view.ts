@@ -293,7 +293,8 @@ function statsTab(d: AppData, now: number, ui: UiState): string {
   const today = summarize(d.sessions, sod, addDays(sod, 1));
   const sow = startOfWeek(now);
   const week = summarize(d.sessions, sow, addDays(sow, 7));
-  const range = ui.statsRange === 'week' ? week : summarize(d.sessions, 0, Infinity);
+  const all = summarize(d.sessions, 0, Infinity);
+  const range = ui.statsRange === 'week' ? week : all;
   const st = streak(d.sessions, now);
   const seg = (v: string, label: string) =>
     `<button class="${ui.statsRange === v ? 'on' : ''}" data-action="stats-range" data-value="${v}">${label}</button>`;
@@ -303,12 +304,12 @@ function statsTab(d: AppData, now: number, ui: UiState): string {
     <section class="tiles">
       ${tile('Vandaag', formatDuration(today.studyMs), blocks(today.blocks))}
       ${tile('Deze week', formatDuration(week.studyMs), blocks(week.blocks))}
-      ${tile('Gem. focus', week.avgFocus !== null ? formatDecimal(week.avgFocus) : '–', 'deze week (1–5)')}
+      ${tile('Totaal', formatDuration(all.studyMs), blocks(all.blocks))}
       ${tile('Reeks', `${st} ${st === 1 ? 'dag' : 'dagen'}`, 'na elkaar gestudeerd')}
     </section>
     <section class="card"><h3>Deze week</h3>${weekChart(weekBars(d.sessions, now))}</section>
     <section class="card">
-      <div class="card-head"><h3>Per vak</h3><div class="seg">${seg('week', 'Week')}${seg('all', 'Totaal')}</div></div>
+      <div class="card-head"><h3>Per vak</h3><div class="seg">${seg('all', 'Totaal')}${seg('week', 'Week')}</div></div>
       ${subjectChart(range.perSubject)}
       ${range.avgFocus !== null ? `<p class="muted small">Gemiddelde focus: ${formatDecimal(range.avgFocus)}</p>` : ''}
       ${range.tasksTotal ? `<p class="muted small">Taken afgewerkt: ${range.tasksDone} / ${range.tasksTotal}</p>` : ''}
@@ -349,8 +350,8 @@ function boardList(ui: UiState): string {
         <span class="lb-place p${e.place}">${e.place}</span>
         <div class="lb-who"><div class="lb-name">${esc(e.nickname)}${e.isMe ? ' <span class="muted">(jij)</span>' : ''}</div>
           <div class="muted small">${e.rank.name} · reeks ${e.streak} ${e.streak === 1 ? 'dag' : 'dagen'}</div></div>
-        <div class="lb-score"><strong>${formatDuration(e.weekMinutes * 60000)}</strong>
-          <div class="muted small">${e.weekBlocks} ${e.weekBlocks === 1 ? 'blok' : 'blokken'}</div></div>
+        <div class="lb-score"><strong>${formatDuration(e.totalMinutes * 60000)}</strong>
+          <div class="muted small">+${formatDuration(e.weekMinutes * 60000)} deze week</div></div>
       </li>`,
     )
     .join('');
@@ -380,7 +381,7 @@ function friendsTab(d: AppData, now: number, ui: UiState): string {
       <section class="card">
         <div class="card-head"><h3>${esc(o.group.name)}</h3>
           <button class="btn soft small-btn" data-action="board-refresh"${ui.onlineBusy ? ' disabled' : ''}>${ui.onlineBusy ? 'Bezig…' : 'Vernieuwen'}</button></div>
-        <p class="muted small">Deze week (sinds maandag) · ${fetched}</p>
+        <p class="muted small">Totale studietijd · ${fetched}</p>
         ${boardList(ui)}
       </section>
       <section class="card"><h3>Vrienden uitnodigen</h3>
@@ -405,7 +406,7 @@ function friendsTab(d: AppData, now: number, ui: UiState): string {
           <input id="group-name" maxlength="${max.maxGroupNameLength}" placeholder="Naam nieuwe groep, bv. Kot 3" autocomplete="off" aria-label="Groepsnaam">
           <button class="btn" type="submit"${busy}>Groep maken</button>
         </form>
-        <p class="muted small">Online komen enkel je bijnaam, je studietijd en blokken van deze week, je totale studietijd en je reeks.
+        <p class="muted small">Online komen enkel je bijnaam, je totale studietijd, je studietijd en blokken van deze week en je reeks.
         Geen vakken, taken of e-mailadres. Alleen leden van je groep zien het.</p>
       </section>`);
   }
